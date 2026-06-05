@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Day Creative Challenge — Book Your Slot</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-mid: #7F77DD;
+    --purple-dark: #3C3489;
+    --purple-text: #3C3489;
+    --ink: #0D0D0D;
+    --ink2: #3a3a3a;
+    --muted: #777;
+    --border: #e2e2e2;
+    --bg: #fafafa;
+    --card: #fff;
+    --radius: 12px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+  .topbar { background: var(--ink); color: #fff; padding: 10px 24px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--purple-mid); display: inline-block; margin-right: 8px; }
+  .topbar-slots { font-size: 12px; color: #aaa; }
+  .topbar-slots strong { color: #fff; }
+
+  .hero { max-width: 640px; margin: 0 auto; padding: 52px 24px 32px; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--purple); margin-bottom: 16px; }
+  h1 { font-size: clamp(28px, 6vw, 44px); font-weight: 600; line-height: 1.2; color: var(--ink); margin-bottom: 16px; }
+  h1 em { color: var(--purple); font-style: normal; }
+  .hero-sub { font-size: 16px; color: var(--ink2); line-height: 1.7; max-width: 520px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 640px; margin: 32px auto 0; padding: 0 24px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; }
+  .stat-n { font-size: 28px; font-weight: 600; color: var(--ink); }
+  .stat-n span { color: var(--purple); }
+  .stat-l { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .section { max-width: 640px; margin: 40px auto 0; padding: 0 24px; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+
+  .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .how-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+  .how-num { font-size: 11px; font-weight: 600; color: var(--purple); margin-bottom: 6px; }
+  .how-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .how-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  .slots-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  @media (max-width: 480px) { .slots-grid { grid-template-columns: repeat(5, 1fr); } }
+  .slot { border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; text-align: center; cursor: pointer; transition: all 0.15s; background: var(--card); }
+  .slot:hover:not(.taken) { border-color: var(--purple-mid); background: var(--purple-light); }
+  .slot.taken { background: #f4f4f4; cursor: default; }
+  .slot.selected { border-color: var(--purple); background: var(--purple-light); outline: 2px solid var(--purple); }
+  .slot.hot { border-color: #AFA9EC; background: var(--purple-light); }
+  .slot-d { font-size: 10px; font-weight: 600; color: var(--muted); }
+  .slot.selected .slot-d, .slot.hot .slot-d { color: var(--purple-dark); }
+  .slot-s { font-size: 9px; margin-top: 3px; color: var(--muted); }
+  .slot.available .slot-s { color: var(--purple); }
+  .slot.taken .slot-s { color: #bbb; }
+  .slot.hot .slot-s, .slot.selected .slot-s { color: var(--purple-dark); }
+
+  .form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+  .fg { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .fg label { font-size: 12px; font-weight: 600; color: var(--ink2); }
+  .fg input, .fg select, .fg textarea {
+    font-size: 14px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card); color: var(--ink); font-family: inherit; outline: none;
+    transition: border-color 0.15s;
+  }
+  .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--purple-mid); }
+  .fg textarea { resize: vertical; min-height: 80px; }
+
+  .terms { background: #f7f6ff; border: 1px solid #CECBF6; border-radius: 10px; padding: 16px 18px; margin: 16px 0; }
+  .terms h4 { font-size: 13px; font-weight: 600; color: var(--purple-dark); margin-bottom: 10px; }
+  .terms ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .terms li { font-size: 12px; color: var(--ink2); display: flex; gap: 10px; line-height: 1.55; align-items: flex-start; }
+  .terms li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--purple-mid); margin-top: 5px; flex-shrink: 0; }
+
+  .agree { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; }
+  .agree input { margin-top: 3px; flex-shrink: 0; accent-color: var(--purple); }
+  .agree label { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+
+  .btn { width: 100%; padding: 14px; background: var(--purple); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .btn:hover { background: var(--purple-dark); }
+  .btn:disabled { background: #e0e0e0; color: #aaa; cursor: not-allowed; }
+
+  .success { display: none; background: #f0faf4; border: 1px solid #97C459; border-radius: 10px; padding: 16px; text-align: center; margin-top: 14px; }
+  .success p { font-size: 15px; font-weight: 600; color: #3B6D11; }
+  .success span { font-size: 13px; color: #639922; display: block; margin-top: 4px; }
+
+  .share-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 32px; }
+  .share-btn { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); font-size: 13px; font-weight: 500; color: var(--ink2); cursor: pointer; font-family: inherit; transition: background 0.15s; text-align: center; }
+  .share-btn:hover { background: #f0f0f0; }
+
+  footer { max-width: 640px; margin: 48px auto 0; padding: 24px 24px 48px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: gap; gap: 12px; }
+  .footer-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .footer-note { font-size: 12px; color: var(--muted); }
+  .footer-badge { font-size: 11px; background: var(--purple-light); color: var(--purple-text); padding: 5px 12px; border-radius: 20px; font-weight: 600; }
+  .divider { border: none; border-top: 1px solid var(--border); max-width: 640px; margin: 32px auto 0; }
+</style>
+
+<script>
+  if (window.location.hash === '#thankyou' || document.referrer.includes('netlify')) {
+    window.addEventListener('DOMContentLoaded', function() {
+      var ty = document.getElementById('thankyou');
+      var fs = document.getElementById('form-section');
+      if (ty) ty.style.display = 'block';
+      if (fs) fs.style.display = 'none';
+    });
+  }
+</script>
+</head>
+<body>
+
+<div class="topbar">
+  <span><span class="topbar-dot"></span>30-day creative challenge</span>
+  <span class="topbar-slots"><strong id="tb-slots">30</strong> slots left</span>
+</div>
+
+<div class="hero">
+  <p class="eyebrow">Creative challenge — 2025</p>
+  <h1>Your brand deserves a<br><em>poster, not a flyer.</em></h1>
+  <p class="hero-sub">30 days. 30 real designs. No templates, no generic sales flyers — just intentional creative work for business owners I know and trust. Slots are limited and go fast.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-n" id="slots-left">30<span>.</span></div><div class="stat-l">Slots remaining</div></div>
+  <div class="stat"><div class="stat-n" id="booked-n">0</div><div class="stat-l">Already booked</div></div>
+  <div class="stat"><div class="stat-n">30</div><div class="stat-l">Days total</div></div>
+</div>
+
+<div class="section" style="margin-top:40px;">
+  <p class="section-label">How it works</p>
+  <div class="how-grid">
+    <div class="how-card"><p class="how-num">01</p><p class="how-title">Pick your day</p><p class="how-desc">Choose an open slot from the calendar below. Earlier slots get posted first.</p></div>
+    <div class="how-card"><p class="how-num">02</p><p class="how-title">Send your brief</p><p class="how-desc">Colours, logo, product photo, and what you want the design to say — within 48hrs.</p></div>
+    <div class="how-card"><p class="how-num">03</p><p class="how-title">Get your design</p><p class="how-desc">I create your poster or product visual. You get one revision round.</p></div>
+    <div class="how-card"><p class="how-num">04</p><p class="how-title">Share + credit</p><p class="how-desc">Post it and tag the designer. Share this page to your story for priority access.</p></div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:36px;">
+  <p class="section-label">Choose your day</p>
+  <div class="slots-grid" id="slots-grid"></div>
+  <p id="day-picked" style="margin-top:10px; font-size:13px; color:var(--purple); font-weight:600; min-height:18px;"></p>
+</div>
+
+<hr class="divider">
+
+<div class="section" id="form-section" style="margin-top:32px;">
+  <p class="section-label">Book your slot</p>
+  <form name="bookings" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thankyou.html" onsubmit="return handleBook(event)">
+<input type="hidden" name="form-name" value="bookings">
+<p style="display:none;"><input name="bot-field"></p>
+<input type="hidden" name="selected-day" id="hidden-day">
+<div class="form-card">
+    <div class="form-row">
+      <div class="fg" style="margin-bottom:0;"><label>Your name</label><input type="text" id="name" placeholder="Ada Okafor"></div>
+      <div class="fg" style="margin-bottom:0;"><label>WhatsApp number</label><input type="text" id="phone" placeholder="+234 800 000 0000"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg" style="margin-bottom:0;"><label>Business name</label><input type="text" id="biz" placeholder="Adunola Skincare"></div>
+      <div class="fg" style="margin-bottom:0;">
+        <label>Business type</label>
+        <select id="biztype">
+          <option value="">Select...</option>
+          <option>Food & drinks</option>
+          <option>Beauty & skincare</option>
+          <option>Fashion & clothing</option>
+          <option>Events & photography</option>
+          <option>Tech & services</option>
+          <option>Home & lifestyle</option>
+          <option>Health & wellness</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>What should the design achieve?</label><textarea id="brief" placeholder="E.g. Launch post for my new shea butter range — should feel premium and natural. I'll send product photos and my colour palette."></textarea></div>
+    <div class="fg">
+      <label>How did you hear about this?</label>
+      <select id="referral">
+        <option value="">Select...</option>
+        <option>Direct (we know each other)</option>
+        <option>Friend referred me</option>
+        <option>Saw it on WhatsApp</option>
+        <option>Instagram / social media</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="terms">
+      <h4>Terms & conditions</h4>
+      <ul>
+        <li>One slot per business. Booking is confirmed once you receive a reply — not at submission.</li>
+        <li>You must provide your brand colours, logo, and product reference within 48 hours of confirmation. Slots are forfeited if brief isn't received in time.</li>
+        <li>This is a creative challenge, not a commercial order. Designs are intentional and art-directed — not standard flyers.</li>
+        <li>You get one revision round after delivery. Further changes are a separate arrangement.</li>
+        <li>The final file is for digital use. Print licensing is a separate conversation.</li>
+        <li>You agree to credit the designer when you share the work. Sharing this challenge to your story earns you a priority slot.</li>
+        <li>Slots are non-transferable. By booking you accept these terms.</li>
+      </ul>
+    </div>
+
+    <div class="agree">
+      <input type="checkbox" id="agree">
+      <label for="agree">I've read and agree to the terms above. I understand this is a creative challenge and not a standard commercial design order.</label>
+    </div>
+
+    <button class="btn" type="submit" id="book-btn" disabled>Book my slot</button>
+
+</div></form>
+<div class="success" id="success">
+      <p>You're on the list!</p>
+      <span id="success-text">Watch your WhatsApp for confirmation.</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="share-strip">
+    <button class="share-btn" onclick="navigator.share ? navigator.share({title:'30-Day Creative Challenge', text:'Book a slot for a free brand poster!', url: window.location.href}) : navigator.clipboard.writeText(window.location.href).then(()=>alert('Link copied!'))">Share this page</button>
+    <button class="share-btn" onclick="navigator.clipboard.writeText(window.location.href).then(()=>alert('Link copied to clipboard!'))">Copy link</button>
+  </div>
+</div>
+
+
+<div id="thankyou" style="display:none; max-width:640px; margin:0 auto; padding:0 24px;">
+  <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:40px 32px; text-align:center; margin-top:32px;">
+    <div style="width:56px; height:56px; border-radius:50%; background:var(--purple-light); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:24px;">✦</div>
+    <p style="font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--purple); margin-bottom:12px;">You're in</p>
+    <h2 style="font-size:26px; font-weight:600; color:var(--ink); line-height:1.3; margin-bottom:12px;">Slot booked.<br>I'll reach out soon.</h2>
+    <p style="font-size:15px; color:#555; line-height:1.7; max-width:380px; margin:0 auto 28px;">Keep an eye on your WhatsApp — I'll confirm your day and let you know exactly what to send. Make sure your brief is ready within 48 hours of confirmation.</p>
+    <div style="background:#f7f6ff; border:1px solid #CECBF6; border-radius:10px; padding:16px 20px; margin-bottom:28px; text-align:left;">
+      <p style="font-size:12px; font-weight:600; color:var(--purple-dark); margin-bottom:8px;">What to have ready</p>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:7px;">
+        <li style="font-size:13px; color:var(--ink2); display:flex; gap:9px; align-items:flex-start;"><span style="color:var(--purple-mid); margin-top:1px;">→</span> Your logo (PNG or SVG, transparent background)</li>
+        <li style="font-size:13px; color:var(--ink2); display:flex; gap:9px; align-items:flex-start;"><span style="color:var(--purple-mid); margin-top:1px;">→</span> Brand colours (hex codes or just tell me)</li>
+        <li style="font-size:13px; color:var(--ink2); display:flex; gap:9px; align-items:flex-start;"><span style="color:var(--purple-mid); margin-top:1px;">→</span> A product photo or reference image</li>
+        <li style="font-size:13px; color:var(--ink2); display:flex; gap:9px; align-items:flex-start;"><span style="color:var(--purple-mid); margin-top:1px;">→</span> Any specific text you want on the design</li>
+      </ul>
+    </div>
+    <p style="font-size:13px; color:#888; margin-bottom:18px;">One more thing — share this page to your story and tag me. It gets you a priority slot.</p>
+    <button onclick="navigator.share ? navigator.share({title:'30-Day Creative Challenge', url: window.location.href}) : navigator.clipboard.writeText(window.location.href).then(()=>alert('Link copied!'))" style="background:var(--purple); color:#fff; border:none; border-radius:10px; padding:12px 28px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;">Share the challenge</button>
+  </div>
+</div>
+
+<footer>
+  <div>
+    <p class="footer-name">30-Day Creative Challenge</p>
+    <p class="footer-note">For friends and friends of friends only</p>
+  </div>
+  <span class="footer-badge">30 days · 30 designs</span>
+</footer>
+
+<script>
+const TAKEN = [];
+const HOT = [];
+let selected = null;
+let extra = JSON.parse(localStorage.getItem('cc_booked') || '[]');
+
+function render() {
+  const g = document.getElementById('slots-grid');
+  g.innerHTML = '';
+  for (let d = 1; d <= 30; d++) {
+    const taken = TAKEN.includes(d) || extra.includes(d);
+    const hot = !taken && HOT.includes(d);
+    const div = document.createElement('div');
+    div.className = 'slot ' + (taken ? 'taken' : hot ? 'hot' : 'available') + (selected===d?' selected':'');
+    div.innerHTML = `<div class="slot-d">Day ${d}</div><div class="slot-s">${taken?'Taken':hot?'Hot':'Open'}</div>`;
+    if (!taken) div.onclick = () => pick(d);
+    g.appendChild(div);
+  }
+  const total = TAKEN.length + extra.length;
+  document.getElementById('slots-left').textContent = (30 - total) + '.';
+  document.getElementById('booked-n').textContent = total;
+  document.getElementById('tb-slots').textContent = 30 - total;
+}
+
+function pick(d) {
+  selected = d;
+  document.getElementById('day-picked').textContent = 'Day ' + d + ' selected';
+  render();
+}
+
+document.getElementById('agree').addEventListener('change', function() {
+  document.getElementById('book-btn').disabled = !this.checked;
+});
+
+function handleBook(e) {
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const biz = document.getElementById('biz').value.trim();
+  const biztype = document.getElementById('biztype').value;
+  const brief = document.getElementById('brief').value.trim();
+  if (!name || !phone || !biz || !biztype || !brief) { e.preventDefault(); alert('Please fill in all fields.'); return false; }
+  if (!selected) { e.preventDefault(); alert('Please select a day from the calendar.'); return false; }
+  document.getElementById('hidden-day').value = 'Day ' + selected;
+  extra.push(selected);
+  try { localStorage.setItem('cc_booked', JSON.stringify(extra)); } catch(ex){}
+  // Show thank-you after brief delay while form submits
+  setTimeout(function() {
+    document.querySelector('.section:has(#book-btn)') && null;
+    var formWrap = document.getElementById('form-section');
+    if (formWrap) formWrap.style.display = 'none';
+    var ty = document.getElementById('thankyou');
+    if (ty) { ty.style.display = 'block'; ty.scrollIntoView({behavior:'smooth'}); }
+  }, 300);
+  return true;
+}
+
+render();
+</script>
+</body>
+</html>
